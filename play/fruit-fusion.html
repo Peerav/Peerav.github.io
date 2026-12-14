@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Fusion</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffe4b5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            margin-top: 20px;
+        }
+        canvas {
+            background-color: #fffaf0;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+        }
+        #game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        h1 { margin: 0 0 15px 0; color: #ff4500; }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #45a049; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas" width="450" height="650"></canvas>
+    <div id="ui">Score: <span id="scoreDisplay">0</span> <br>Next: <span id="nextDisplay"></span></div>
+    
+    <div id="game-over">
+        <h1>Game Over!</h1>
+        <p>Your fruits stacked too high.</p>
+        <button onclick="resetGame()">Try Again</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+<script>
+    // --- Configuration & Data ---
+    const FRUITS = [
+        { tier: 0, emoji: '🍒', radius: 15, color: '#ff0000', score: 2 },
+        { tier: 1, emoji: '🍓', radius: 22, color: '#ff4da6', score: 4 },
+        { tier: 2, emoji: '🍇', radius: 30, color: '#800080', score: 6 },
+        { tier: 3, emoji: '🍋', radius: 38, color: '#ffff00', score: 8 },
+        { tier: 4, emoji: '🍊', radius: 48, color: '#ffa500', score: 10 },
+        { tier: 5, emoji: '🍎', radius: 58, color: '#ff0800', score: 12 },
+        { tier: 6, emoji: '🍐', radius: 70, color: '#d1e231', score: 14 },
+        { tier: 7, emoji: '🍑', radius: 82, color: '#ffe5b4', score: 16 },
+        { tier: 8, emoji: '🍍', radius: 96, color: '#ffe400', score: 18 },
+        { tier: 9, emoji: '🍈', radius: 112, color: '#baffc9', score: 20 },
+        { tier: 10, emoji: '🍉', radius: 130, color: '#228B22', score: 25 }
+    ];
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    // Matter.js modules
+    const Engine = Matter.Engine,
+          Render = Matter.Render,
+          Runner = Matter.Runner,
+          Bodies = Matter.Bodies,
+          Composite = Matter.Composite,
+          Events = Matter.Events;
+
+    let engine, runner;
+    let score = 0;
+    let nextFruitTier = 0;
+    let canDrop = true;
+    let isGameOver = false;
+    const DANGER_LINE_Y = 120;
+
+    // --- Setup Physics World ---
+    function initPhysics() {
+        engine = Engine.create();
+
+        engine.gravity.y = 0.05;
+        
+        // Add static boundaries (Left, Right, Bottom)
+        const wallOptions = { isStatic: true, render: { visible: false } };
+        const ground = Bodies.rectangle(width / 2, height + 30, width + 100, 60, wallOptions);
+        const leftWall = Bodies.rectangle(-30, height / 2, 60, height * 2, wallOptions);
+        const rightWall = Bodies.rectangle(width + 30, height / 2, 60, height * 2, wallOptions);
+        
+        Composite.add(engine.world, [ground, leftWall, rightWall]);
+
+        // Handle Collisions (Merging)
+        Events.on(engine, 'collisionStart', (event) => {
+            const pairs = event.pairs;
+            const bodiesToRemove = [];
+            const bodiesToAdd = [];
+
+            pairs.forEach(pair => {
+                const { bodyA, bodyB } = pair;
+
+                // Check if they are fruits of the same tier and haven't already been marked for merging
+                if (bodyA.tier !== undefined && bodyA.tier === bodyB.tier && !bodyA.isMerging && !bodyB.isMerging) {
+                    
+                    // Mark to prevent duplicate collisions in the same frame
+                    bodyA.isMerging = true;
+                    bodyB.isMerging = true;
+                    
+                    bodiesToRemove.push(bodyA, bodyB);
+
+                    // If not highest tier, create the next fruit
+                    if (bodyA.tier < FRUITS.length - 1) {
+                        const nextTier = bodyA.tier + 1;
+                        const midX = (bodyA.position.x + bodyB.position.x) / 2;
+                        const midY = (bodyA.position.y + bodyB.position.y) / 2;
+                        
+                        const newFruit = createFruitBody(midX, midY, nextTier);
+                        bodiesToAdd.push(newFruit);
+                        
+                        score += FRUITS[nextTier].score;
+                        document.getElementById('scoreDisplay').innerText = score;
+                    }
+                }
+            });
+
+            // Update world safely
+            if (bodiesToRemove.length > 0) Composite.remove(engine.world, bodiesToRemove);
+            if (bodiesToAdd.length > 0) Composite.add(engine.world, bodiesToAdd);
+        });
+
+        runner = Runner.create();
+        Runner.run(runner, engine);
+    }
+
+    // --- Game Logic ---
+    function createFruitBody(x, y, tier) {
+        const fruitDef = FRUITS[tier];
+        return Bodies.circle(x, y, fruitDef.radius, {
+            tier: tier,
+            isMerging: false, // Custom flag to prevent multi-merges
+            restitution: 0.2, // Low bounce
+            friction: 0.5,    // High friction so they stack nicely
+            density: 0.001 * (tier + 1) // Heavier fruits push lighter ones down
+        });
+    }
+
+    function dropFruit(x) {
+        if (!canDrop || isGameOver) return;
+        
+        // Keep fruit inside walls
+        const radius = FRUITS[nextFruitTier].radius;
+        const safeX = Math.max(radius, Math.min(width - radius, x));
+
+        const fruit = createFruitBody(safeX, 50, nextFruitTier);
+        Composite.add(engine.world, fruit);
+
+        canDrop = false;
+        
+        // Pick next random fruit (only small ones drop: tier 0 to 3)
+        nextFruitTier = Math.floor(Math.random() * 4);
+        document.getElementById('nextDisplay').innerText = FRUITS[nextFruitTier].emoji;
+
+        // 1 second cooldown
+        setTimeout(() => { canDrop = true; }, 1 );
+    }
+
+    // Add this variable near the top of your code with your other variables
+let dangerStartTime = 0; 
+
+function checkGameOver() {
+    if (isGameOver) return;
+    
+    const fruits = Composite.allBodies(engine.world).filter(b => b.tier !== undefined);
+    let isAnyFruitAbove = false;
+    
+    for (let fruit of fruits) {
+        // Check if fruit is above the line
+        if (fruit.position.y - FRUITS[fruit.tier].radius < DANGER_LINE_Y) {
+            
+            // Make the velocity check much stricter so slow falling fruits don't trigger it as easily
+            // We use Math.abs to check both up and down, left and right movement
+            if (Math.abs(fruit.velocity.y) < 0.05 && Math.abs(fruit.velocity.x) < 0.05) {
+                isAnyFruitAbove = true;
+                break; // We found at least one resting fruit, no need to check the rest
+            }
+        }
+    }
+
+    if (isAnyFruitAbove) {
+        // If this is the first frame it's above the line, start the clock
+        if (dangerStartTime === 0) {
+            dangerStartTime = Date.now();
+        } 
+        // If 3 seconds (3000ms) have passed, GAME OVER
+        else if (Date.now() - dangerStartTime > 3000) {
+            isGameOver = true;
+            Runner.stop(runner);
+            document.getElementById('game-over').style.display = 'block';
+        }
+    } else {
+        // IMPORTANT: If fruits fall below the line, cancel the timer!
+        dangerStartTime = 0;
+    }
+}
+    function resetGame() {
+        Composite.clear(engine.world);
+        Engine.clear(engine);
+        score = 0;
+        isGameOver = false;
+        canDrop = true;
+        document.getElementById('scoreDisplay').innerText = score;
+        document.getElementById('game-over').style.display = 'none';
+        
+        // Re-add boundaries
+        initPhysics(); 
+        
+        nextFruitTier = Math.floor(Math.random() * 4);
+        document.getElementById('nextDisplay').innerText = FRUITS[nextFruitTier].emoji;
+    }
+
+    // --- Custom Render Loop ---
+    function render() {
+        requestAnimationFrame(render);
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, width, height);
+
+        if (!isGameOver) {
+            Engine.update(engine, 1000 / 60);
+            checkGameOver();
+        }
+
+        // Draw Danger Line
+        ctx.beginPath();
+        ctx.setLineDash([10, 10]);
+        ctx.moveTo(0, DANGER_LINE_Y);
+        ctx.lineTo(width, DANGER_LINE_Y);
+        ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Player's mouse tracker at the top
+        if (canDrop && !isGameOver) {
+            ctx.globalAlpha = 0.5;
+            ctx.font = `${FRUITS[nextFruitTier].radius}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(FRUITS[nextFruitTier].emoji, mouseX, 40);
+            
+            // Draw drop guideline
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(mouseX, 60);
+            ctx.lineTo(mouseX, height);
+            ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1.0;
+        }
+
+        // Draw Physics Bodies (Fruits)
+        const bodies = Composite.allBodies(engine.world);
+        for (let body of bodies) {
+            if (body.tier !== undefined) {
+                const fruitDef = FRUITS[body.tier];
+                const { x, y } = body.position;
+                const angle = body.angle;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+
+                // Draw circle background
+                ctx.beginPath();
+                ctx.arc(0, 0, fruitDef.radius, 0, 2 * Math.PI);
+                ctx.fillStyle = fruitDef.color;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "rgba(0,0,0,0.1)";
+                ctx.stroke();
+
+                // Draw emoji
+                ctx.font = `${fruitDef.radius * 1.2}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fruitDef.emoji, 0, 0);
+
+                ctx.restore();
+            }
+        }
+    }
+
+    // --- Inputs ---
+    let mouseX = width / 2;
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+    });
+    
+    canvas.addEventListener('touchmove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = e.touches[0].clientX - rect.left;
+    });
+
+    canvas.addEventListener('click', (e) => dropFruit(mouseX));
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault(); // stop scrolling
+        dropFruit(mouseX);
+    }, {passive: false});
+
+    // --- Start ---
+    initPhysics();
+    nextFruitTier = Math.floor(Math.random() * 4);
+    document.getElementById('nextDisplay').innerText = FRUITS[nextFruitTier].emoji;
+    render();
+
+</script>
+</body>
+</html>

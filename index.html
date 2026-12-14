@@ -1,101 +1,445 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peeravich Rattanaphiphop</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peeravich Rattanaphiphop · Software Engineer</title>
+<meta name="description" content="Portfolio of Peeravich Rattanaphiphop, Computer Engineering & Digital Technology student at Chulalongkorn University. AI agents, full-stack, IoT and security projects.">
+<meta property="og:title" content="Peeravich Rattanaphiphop · Software Engineer">
+<meta property="og:description" content="AI agents, full-stack, IoT and security projects by a Chulalongkorn CEDT student.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2313294b'/><text x='50%' y='56%' font-size='30' font-family='Segoe UI,Arial' font-weight='700' fill='white' text-anchor='middle' dominant-baseline='middle'>PR</text></svg>">
+<style>
+  :root {
+    --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef3fa; --ink: #18202c; --mute: #5b6577;
+    --navy: #13294b; --accent: #1f6fd1; --accent-ink: #ffffff; --line: #dde4ee; --shadow: 0 1px 2px rgba(16,32,60,.06), 0 8px 24px rgba(16,32,60,.07);
+    --chip: #e8eef8;
+  }
+  [data-theme="dark"] {
+    --bg: #0d1420; --surface: #141d2c; --surface-2: #1a2537; --ink: #e6ecf5; --mute: #9aa8bd;
+    --navy: #cfe0ff; --accent: #5b9dff; --accent-ink: #0d1420; --line: #243248; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --chip: #1f2b40;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; transition: background .25s, color .25s; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-weight: 700; color: var(--navy); letter-spacing: .3px; }
+  .links { display: flex; gap: 22px; align-items: center; }
+  .links a { color: var(--mute); font-size: 14.5px; }
+  .links a:hover { color: var(--ink); text-decoration: none; }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; }
+
+  /* Hero */
+  .hero { padding: 84px 0 56px; }
+  .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(34px, 5.5vw, 58px); line-height: 1.08; margin: 12px 0 16px; color: var(--navy); letter-spacing: -.5px; }
+  .hero h1 .typed { color: var(--accent); border-right: 3px solid var(--accent); padding-right: 4px; white-space: nowrap; }
+  .hero p.lead { font-size: 18.5px; color: var(--mute); max-width: 700px; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 48px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 26px; color: var(--navy); }
+  .stat span { color: var(--mute); font-size: 14px; }
+
+  section { padding: 56px 0; }
+  h2 { font-size: 28px; color: var(--navy); margin: 0 0 6px; letter-spacing: -.2px; }
+  .sub { color: var(--mute); margin: 0 0 28px; }
+
+  /* Timeline */
+  .timeline { position: relative; display: grid; gap: 16px; }
+  .tl-item { display: grid; grid-template-columns: 150px 1fr; gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .tl-date { color: var(--mute); font-size: 14px; font-weight: 600; }
+  .tl-item h3 { margin: 0; font-size: 18px; color: var(--navy); }
+  .tl-item .role { color: var(--mute); font-size: 14.5px; margin-bottom: 8px; }
+  .tl-item ul { margin: 6px 0 0; padding-left: 18px; }
+  .tl-item li { margin: 3px 0; }
+
+  /* Filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--mute); padding: 7px 14px; border-radius: 999px; font-size: 14px; cursor: pointer; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--navy); color: var(--bg); border-color: var(--navy); }
+  [data-theme="dark"] .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .search { flex: 1 1 200px; min-width: 180px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; cursor: pointer; transition: transform .18s, box-shadow .18s, border-color .18s; text-align: left; color: inherit; font: inherit; padding: 0; }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
+  .thumb { height: 150px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .glyph { font-size: 44px; opacity: .9; }
+  .badge { position: absolute; top: 10px; left: 10px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card h3 { margin: 0; font-size: 17px; color: var(--navy); }
+  .meta { color: var(--mute); font-size: 13px; }
+  .card p { margin: 0; color: var(--ink); font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .tag { background: var(--chip); color: var(--mute); font-size: 12px; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+  .empty { color: var(--mute); padding: 20px 0; display: none; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .skill-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .skill-box h3 { margin: 0 0 10px; font-size: 15px; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* About / edu */
+  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); }
+  .panel h3 { margin: 0 0 8px; color: var(--navy); }
+  .panel ul { margin: 8px 0 0; padding-left: 18px; }
+
+  footer { padding: 48px 0 64px; color: var(--mute); font-size: 14px; border-top: 1px solid var(--line); margin-top: 24px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* Modal */
+  dialog { border: none; border-radius: 18px; padding: 0; max-width: 760px; width: calc(100% - 32px); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(8,14,26,.6); backdrop-filter: blur(3px); }
+  .m-head { position: relative; }
+  .m-head img { width: 100%; max-height: 300px; object-fit: cover; display: block; background: var(--surface-2); }
+  .m-body { padding: 22px 26px 26px; }
+  .m-body h3 { margin: 0 0 4px; font-size: 22px; color: var(--navy); }
+  .m-body h4 { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--mute); }
+  .m-body ul { margin: 0; padding-left: 18px; }
+  .m-body li { margin: 4px 0; }
+  .close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 18px; cursor: pointer; z-index: 2; }
+  .note { font-size: 13px; color: var(--mute); margin-top: 14px; }
+  dialog.play { max-width: 1100px; }
+  .frame { width: 100%; height: min(72vh, 640px); border: 0; display: block; background: #000; }
+
+  @media (max-width: 760px) {
+    .links a.hide-sm { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .tl-item { grid-template-columns: 1fr; gap: 6px; }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
 </head>
 <body>
-    <nav class="sidebar">
-        <ul>
-            <li><a href="#about">About Me</a></li>
-            <li><a href="#education">Education</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#Contact">Contact</a></li>
-        </ul>
-        
-        
-    </nav>
-    <main>
-        <section id="about" class="section">
-            <div class="about-container">
-                <img src="img/profile.jpg" alt="Your Photo" class="profile-pic">
-                <div id="profile-detail">
-                    
-                    <p><span style="font-weight: bolder; font-size: 30px;">Peeravich Rattanaphiphop</span> <br><br> I’m a computer engineering student with a strong passion for growing in the tech industry. Currently, I am focusing on web development. I strive to learn and practice every day to continually improve and reach new heights in my career.
-                    </p>
-                </div>
-            </div>
-        </section>
-        
-        <section id="education" class="section">
-            <h2>Education</h2>
-            <div class="education-container">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Logo_of_Chulalongkorn_University.svg" 
-                   height="120px" class="edupic" alt="Chulalongkorn University Logo">
-              <div class="education-detail">
-                <p><b>Chulalongkorn University</b><br>Computer Engineering<br>Currently studying</p>
-              </div>
-            </div>
-            <div class="education-container">
-              <img src="https://rwb.ac.th/wp-content/uploads/2021/09/logo11.png" 
-                   height="120px" class="edupic" alt="School Logo">
-              <div class="education-detail">
-                <p><b>Ratwinit Bangkaeo School</b><br>Science-Math<br>2016 - 2023</p>
-              </div>
-            </div>
-          </section>
 
-        <section id="skills" class="section">
-            <h2>Skills</h2>
-            <div class="skills-container">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/ISO_C%2B%2B_Logo.svg" alt="C++ Logo" title="C++">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/6/61/HTML5_logo_and_wordmark.svg" alt="HTML5" title="HTML5">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/CSS3_logo_and_wordmark.svg" alt="CSS3" title="CSS3">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png" alt="JavaScript" title="JavaScript">
-                <img src="https://upload.wikimedia.org/wikipedia/en/3/30/Java_programming_language_logo.svg" alt="Java" title="Java">
-            </div>
-        </section>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">Peeravich R.</a>
+    <div class="links">
+      <a class="hide-sm" href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a class="hide-sm" href="#skills">Skills</a>
+      <a class="hide-sm" href="#about">About</a>
+      <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">&#9790;</button>
+    </div>
+  </div>
+</nav>
 
-        <section id="projects" class="section">
-            <h2>Learning projects</h2>
-            <div class="projects-container">
-                <a class="project-card" href="firstproject/calindex.html" id="firstproject">
-                    <div> <strong>Basic Calculator</strong> <br><br>This project is a simple calculator built using HTML, CSS, and JavaScript. It was created as part of my practice to get more comfortable with web development technologies
-                      <br><br>  <img src="img/cal.png" width="10%" alt="">
-                        </div>
-                    <br>
-                </a>
-                <a class="project-card" href="todo/index.html" target="_blank" id="secondproject">
-                    <div> <strong>Todo-App</strong><br> <br>
-                        Learn to dynamically edit the DOM tree using JavaScript to update content and structure, while implementing local storage to save data persistently across page reloads.
-                      <br><br>  <img src="img/todopic.png" width="90%" alt="">
-                        </div>
-                    <br>
-                </a>
-                <a class="project-card" href="tictactoe/index.html" target="_blank" id="thirdproject">
-                    <div> <strong>Tic Tac Toe</strong><br> <br>
-                        Practicing more with JavaScript, implementing programming logic, and working with popup elements to enhance interactivity and user experience.
-                      <br><br>  <img src="img/ttt.png" width="90%" alt="">
-                        </div>
-                    <br>
-                </a>
-                
-            </div>
-        </section>
-        <section  class="section">
-            <div id="Contact">
-                <span class="contact"><img src="img/mail.png" width="52px" alt="">newpeeravit@gmail.com</span>
-                <span class="contact"><img src="img/tel.png"  width="47px" alt="">&nbsp;063-412-6907</span>
-                <a class="contact" href="https://line.me/ti/p/662VwcEabW" target="_blank" ><img src="img/line.png"  style="border-radius: 5px;" width="44px" alt="line">newprv</a>
-            </div>
-        </section>
-        
-    </main>
-</body>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">Computer Engineering &amp; Digital Technology · Chulalongkorn University</div>
+    <h1>Peeravich Rattanaphiphop<br>builds <span class="typed" id="typed">AI agents</span></h1>
+    <p class="lead">Software engineering student who builds working software end to end: LLM agent pipelines, AI products for real clients, full-stack systems and IoT, with Claude Code as a daily tool and tests and CI/CD behind the code.</p>
+    <div class="cta">
+      <a class="btn primary" href="#projects">See projects</a>
+      <a class="btn" href="mailto:newpeeravit@gmail.com">Email me</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>software internships</span></div>
+      <div class="stat"><b>3.76</b><span>GPAX / 4.00</span></div>
+      <div class="stat"><b>15+</b><span>projects shipped or demoed</span></div>
+      <div class="stat"><b>2</b><span>certifications</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <p class="sub">Internships and industry work.</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">May – Jul 2026</div>
+        <div>
+          <h3>Accomate Co., Ltd.</h3>
+          <div class="role">Software Engineer Intern · AI Agents</div>
+          <ul>
+            <li>Built an LLM agent pipeline that extracts data from any PDF with OCR and loads it into a database.</li>
+            <li>Wrote the OpenClaw skills the agent uses to orchestrate and coordinate between tools.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026</div>
+        <div>
+          <h3>The Stock Exchange of Thailand (SET)</h3>
+          <div class="role">Capstone project · AI Interview Pre-screening</div>
+          <ul>
+            <li>Voice-based AI pre-screening interviews for SET&rsquo;s outsourced hiring, with no human in the pre-screen step.</li>
+            <li>React + Spring Boot web app; Google Chirp speech-to-text transcribes answers and Gemini assesses them.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">May – Jul 2025</div>
+        <div>
+          <h3>GoFive Co., Ltd.</h3>
+          <div class="role">Software Engineer Intern · Full Stack</div>
+          <ul>
+            <li>Built ASP.NET Core REST APIs and SQL that integrate data across multiple products.</li>
+            <li>Built billing and access-control features for the Centralized Subscription Management System.</li>
+            <li>Covered the APIs with unit and integration tests; shipped through CI/CD.</li>
+            <li>Built a React admin dashboard for the operations team.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="sub">Click any card for details. Games marked <b>Playable</b> run right in your browser.</p>
+    <div class="filters" role="toolbar" aria-label="Filter projects">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="AI" aria-pressed="false">AI</button>
+      <button class="chip" data-f="Full-stack" aria-pressed="false">Full-stack</button>
+      <button class="chip" data-f="IoT" aria-pressed="false">IoT</button>
+      <button class="chip" data-f="Security" aria-pressed="false">Security</button>
+      <button class="chip" data-f="Data" aria-pressed="false">Data &amp; ML</button>
+      <button class="chip" data-f="Games" aria-pressed="false">Games</button>
+      <input class="search" id="q" type="search" placeholder="Search tech, e.g. React, Gemini, Java" aria-label="Search projects">
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">No projects match that filter.</p>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <p class="sub">Tools I have used in the projects above.</p>
+    <div class="skills">
+      <div class="skill-box"><h3>AI</h3>Claude Code, OpenClaw (LLM agents), Gemini, Google Chirp STT, GitHub Copilot, YOLO, scikit-learn, XGBoost</div>
+      <div class="skill-box"><h3>Languages</h3>C#, Java, TypeScript, C++, JavaScript, SQL, Python, MQL5</div>
+      <div class="skill-box"><h3>Frontend</h3>React, Next.js, Vue.js / Nuxt, Angular, Tailwind CSS, shadcn/ui, Material UI, Redux, Zustand, Vite</div>
+      <div class="skill-box"><h3>Backend</h3>Spring Boot, ASP.NET Core, Express (Node.js), FastAPI, Flask, REST APIs, MQTT, SQLite, InfluxDB</div>
+      <div class="skill-box"><h3>DevOps &amp; Cloud</h3>Git, CI/CD, Docker, Docker Compose, Terraform, Huawei Cloud, AWS SageMaker, unit &amp; integration testing</div>
+      <div class="skill-box"><h3>Embedded &amp; Security</h3>ESP32, Raspberry Pi, PlatformIO, OpenSSL, X.509/PKI, web pentesting (DVWA, CTF)</div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap two">
+    <div class="panel">
+      <h3>About</h3>
+      <p>Third-year Computer Engineering &amp; Digital Technology (CEDT) student at Chulalongkorn University. I like turning an idea into something people can use, and I use AI coding tools to move fast while keeping tests and reviews in the loop. Outside class I build my own tools, like a rules-based trading journal and an automated animation pipeline for short videos.</p>
+      <p style="margin-bottom:0"><a href="mailto:newpeeravit@gmail.com">newpeeravit@gmail.com</a></p>
+    </div>
+    <div class="panel">
+      <h3>Education &amp; certifications</h3>
+      <ul>
+        <li><b>B.Eng. CEDT</b>, Chulalongkorn University, 2024 – 2028 · GPAX 3.76</li>
+        <li>Badges of Excellence: Programming, Data Structures &amp; Algorithms, Discrete Structures</li>
+        <li>ISC2 Certified in Cybersecurity (CC)</li>
+        <li>HCCDA – Tech Essentials (Huawei Cloud)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <footer>
-
+  <div class="wrap">
+    <span>© 2026 Peeravich Rattanaphiphop</span>
+    <span>Built with plain HTML, CSS and JavaScript · hosted on GitHub Pages</span>
+  </div>
 </footer>
+
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="m-head"><button class="close" data-close aria-label="Close">&times;</button><img id="m-img" alt=""></div>
+  <div class="m-body">
+    <h3 id="m-title"></h3>
+    <div class="meta" id="m-meta"></div>
+    <h4>What it is</h4><p id="m-sum" style="margin:0"></p>
+    <h4>Highlights</h4><ul id="m-points"></ul>
+    <h4>My role</h4><p id="m-role" style="margin:0"></p>
+    <h4>Stack</h4><div class="tags" id="m-stack" style="padding-top:0"></div>
+    <div id="m-actions" class="cta" style="margin-top:18px"></div>
+    <p class="note" id="m-note"></p>
+  </div>
+</dialog>
+
+<dialog id="player" class="play" aria-label="Game player">
+  <div class="m-head"><a id="newtab" class="btn" target="_blank" rel="noopener" style="position:absolute;top:10px;left:10px;z-index:2;padding:7px 12px;font-size:13px">Open full page &#8599;</a><button class="close" data-close aria-label="Close">&times;</button></div>
+  <iframe class="frame" id="frame" title="Game" allow="fullscreen; pointer-lock"></iframe>
+</dialog>
+
+<script>
+const P = [
+  { id: "ai-interview", t: "AI Interview Pre-screening", meta: "Capstone with the Stock Exchange of Thailand · 2026", cat: ["AI","Full-stack"], featured: true, glyph: "🎙️",
+    sum: "A voice-based web app where AI runs the pre-screening interview for SET's outsourced hiring, so the pre-screen step needs no human interviewer.",
+    pts: ["Candidates answer interview questions by voice.","Google Chirp speech-to-text transcribes each answer.","Gemini assesses the transcribed answers.","React frontend with a Spring Boot (Java) backend."],
+    role: "Capstone project built with SET as the industry partner.",
+    stack: ["React","Spring Boot","Java","Google Chirp STT","Gemini"] },
+  { id: "ocr-agent", t: "LLM Agent OCR Pipeline", meta: "Internship · Accomate Co., Ltd. · 2026", cat: ["AI"], featured: true, glyph: "📄",
+    sum: "An AI agent pipeline that takes any PDF, extracts its data with OCR, and loads the result into a database.",
+    pts: ["An LLM agent orchestrates the OCR and data tools end to end.","Wrote the OpenClaw skills that let the agent coordinate between tools.","Handles arbitrary PDF layouts instead of fixed templates."],
+    role: "Software engineer intern; wrote the agent's OpenClaw skills.",
+    stack: ["OpenClaw","LLM agents","OCR","Database"],
+    note: "Company-internal system: described at a high level only." },
+  { id: "smart-garage", t: "Smart Garage IoT System", meta: "IoT Systems course · group of 6 · 2026", cat: ["IoT","AI","Full-stack"], featured: true, img: "assets/smart-garage.png",
+    sum: "An end-to-end smart garage: an ESP32-S3 sensor node and a Raspberry Pi 5 gateway monitor the parked car and garage conditions, raise theft alerts, and let you control the door and light from a web dashboard.",
+    pts: ["YOLO11 detects people and cars and streams an annotated MJPEG feed to the dashboard.","MQTT topic design for environment, tilt, distance, door and actuators, with last-will status messages.","Time-series storage in InfluxDB or SQLite, live tiles and history charts over Server-Sent Events.","Anti-theft mode and forced-door detection with an MPU-6050; alerts trigger a Gemini analysis of the camera frame.","A simulator runs the whole system without hardware; an evaluation script measures detection FPS and accuracy."],
+    role: "Wrote the initial system commit (ESP32 sensor node, Pi gateway and dashboard, about 10k lines), retargeted the firmware to ESP32-S3, and wrote documentation.",
+    stack: ["ESP32-S3","Raspberry Pi 5","Node.js","Express","MQTT","InfluxDB","Python","FastAPI","OpenCV","YOLO11","Gemini"] },
+  { id: "trading-journal", t: "Trading Journal", meta: "Personal project · 2026 · in daily use", cat: ["Full-stack"], featured: true, glyph: "📈",
+    sum: "A private, local trading journal that scores each trading day by discipline (did I follow my rules?) rather than by profit.",
+    pts: ["REST API with about 22 routes: accounts, trades, images, stats, calendar, check-ins, CSV export and backup.","Rules engine colours each calendar day red or green, with severity points for revenge trades, over-risking and checklist failures.","Multi-account tracking (evaluation, funded, personal) with win rate, net P&L and balance per account.","Paste chart screenshots with Ctrl+V, daily pre-trade check-ins, and unit-tested statistics."],
+    role: "Solo: designed, built and maintain it.",
+    stack: ["Node.js","Express","SQLite","Chart.js","JavaScript","node:test"] },
+  { id: "shorts", t: "Automated Animated Shorts Studio", meta: "Personal project · 2026", cat: ["AI"], featured: true, glyph: "🎬",
+    sum: "A code pipeline that produces animated YouTube Shorts: scripts, AI voice-over, 2D characters in a 3D scene, rendering and automated quality checks.",
+    pts: ["Renders with Remotion and three.js from TypeScript; Python scripts for audio assembly and measurement.","Gemini text-to-speech for narration, with word timings aligned by faster-whisper.","Automated QA: separate AI reviewer agents check visuals, characters and clarity before a render is accepted.","About 11 Shorts published across two channels; best average view rate 83.4%."],
+    role: "Solo: built the pipeline and directs every video.",
+    stack: ["TypeScript","Remotion","three.js","Python","Gemini TTS","faster-whisper"] },
+  { id: "mt5", t: "Algorithmic Trading Bots (MT5)", meta: "Personal project · 2026", cat: ["Data"], img: "assets/mt5-backtest.png",
+    sum: "MetaTrader 5 Expert Advisors for intraday trading, with Strategy Tester backtests.",
+    pts: ["RSI pullback strategy in the direction of a 20-EMA trend, filtered by ADX, with an ATR trailing stop.","EMA 9/21 crossover with RSI filter, ATR-based stop loss, 1:2 risk-reward and a 3% daily-loss kill switch.","Percent-of-balance position sizing, spread filter and trading-hours filter."],
+    role: "Solo: strategy design, implementation and backtesting.",
+    stack: ["MQL5","MetaTrader 5"],
+    note: "Image: backtest report breakdown, not live trading results." },
+  { id: "security", t: "Applied Security Labs", meta: "Computer Security course · 2026", cat: ["Security"], img: "assets/ecb-vs-cbc.png",
+    sum: "Hands-on security work: cryptography demos, password cracking, PKI verification and authorised web penetration testing.",
+    pts: ["Encrypted an image with AES-256 in ECB and CBC modes to show visually why ECB leaks patterns.","Dictionary attack on SHA-1 with case and leetspeak variants, plus an MD5 / SHA-1 / SHA-256 / bcrypt speed benchmark.","Verified X.509 certificate chains of real websites with pyOpenSSL.","DVWA secure-coding report and a CTF exploiting Apache path traversal (CVE-2021-41773) on the course's practice server."],
+    role: "Individual coursework.",
+    stack: ["Python","OpenSSL","pyOpenSSL","bcrypt","DVWA"] },
+  { id: "edge-cloud", t: "Edge vs Cloud People Counting", meta: "Software-Defined Systems course · 2026", cat: ["AI","Data"], glyph: "☁️",
+    sum: "Compares edge, cloud and hybrid inference for counting people in images with YOLOv8.",
+    pts: ["Three inference paths: edge server, edge-cloud server and an AWS SageMaker endpoint.","Vue 3 + Vite client for uploading images.","Containerised with Docker Compose; latency results recorded per mode."],
+    role: "Course lab built on the course template.",
+    stack: ["Vue 3","Flask","YOLOv8","AWS SageMaker","Docker"] },
+  { id: "hccda", t: "Exam-Prep Web Apps", meta: "Personal study tools · 2026", cat: ["Full-stack"], glyph: "📝",
+    sum: "Static web apps I built to study: a Huawei Cloud HCCDA mock-exam portal and drills for Software-Defined Systems exams.",
+    pts: ["Question navigator showing flagged, answered and skipped questions.","Results with score, pass/fail, time spent and explanations, filterable by correct / incorrect / skipped.","Thai and English question banks, and import of custom question sets.","Passed HCCDA – Tech Essentials the next day."],
+    role: "Solo.",
+    stack: ["HTML","CSS","JavaScript"] },
+  { id: "aihack", t: "AIHACK Thailand 2026", meta: "Hackathon · 2026", cat: ["Data","AI"], glyph: "🏁",
+    sum: "Competition entry predicting loan default from tabular data.",
+    pts: ["Feature engineering across train and test data (frequency counts, sequence features).","Strict out-of-fold validation to keep the cross-validation score honest."],
+    role: "Competitor.",
+    stack: ["Python","Pandas","scikit-learn"] },
+  { id: "traffy", t: "Urban Issue Analysis: Traffy Fondue", meta: "Data Science course · 2025", cat: ["Data"], glyph: "🏙️",
+    sum: "Data and ML pipeline on Bangkok's Traffy Fondue citizen-complaint data.",
+    pts: ["XGBoost model predicting which complaint tickets get re-opened.","K-Means clustering to map high-risk areas.","Enriched the data with scraped housing-price and weather data."],
+    role: "Course project.",
+    stack: ["Python","Pandas","XGBoost","scikit-learn","Selenium"] },
+  { id: "perdtu", t: "Perdtu", meta: "HCCDA course final project · 2026", cat: ["Full-stack","AI"], glyph: "♻️",
+    sum: "Demo of a platform where users exchange used items with each other.",
+    pts: ["React demo built with Claude Code."],
+    role: "Developer.",
+    stack: ["React","Claude Code"] },
+  { id: "fps", t: "3D FPS (browser)", meta: "AI-assisted game prototype · 2026", cat: ["Games"], glyph: "🎯", play: "play/fps.html",
+    sum: "A first-person shooter that runs in the browser.",
+    pts: ["three.js scene with pointer-lock mouse look.","Ammo, reload, health and score, with WebAudio sound effects."],
+    role: "Built with AI coding assistance.", stack: ["three.js","JavaScript","WebAudio"] },
+  { id: "fruit", t: "Fruit Fusion", meta: "AI-assisted game prototype · 2026", cat: ["Games"], glyph: "🍉", play: "play/fruit-fusion.html",
+    sum: "A physics fruit-merging puzzle game.",
+    pts: ["Matter.js physics; matching fruits merge into bigger ones."],
+    role: "Built with AI coding assistance.", stack: ["Matter.js","JavaScript"] },
+  { id: "fighter", t: "2D Fighter", meta: "AI-assisted game prototype · 2026", cat: ["Games"], glyph: "🥊", play: "play/fighter.html",
+    sum: "A 2D fighting game in the browser.",
+    pts: ["Canvas 2D rendering with animations and blocking.","Enemy AI opponent."],
+    role: "Built with AI coding assistance.", stack: ["Canvas 2D","JavaScript"] },
+  { id: "unity", t: "Unity 2D Games", meta: "Personal · 2025", cat: ["Games"], glyph: "🕹️",
+    sum: "Two Unity 6 prototypes: a top-down shooter and a Flappy Bird-style game.",
+    pts: ["Top-down shooter: WASD movement, fire-rate limiting, and enemy AI that detects, chases and takes damage through an IDamageable interface.","Flappy-style game: random pipe spawner, trigger-based scoring with sound, and game-over / restart flow."],
+    role: "Solo (the Flappy-style game follows a tutorial).", stack: ["Unity 6","C#","URP 2D"] },
+  { id: "javafx", t: "Java & JavaFX Coursework", meta: "Programming Methodology · 2025", cat: ["Games"], glyph: "☕",
+    sum: "Object-oriented Java projects and JavaFX games from Programming Methodology (grade A).",
+    pts: ["Two-player word-guessing game with per-player countdown timers on background threads.","Minesweeper with win/lose detection.","Grid puzzle where the player queues commands that play back on a separate thread.","Cooking-game object model with interfaces, custom exceptions and JUnit tests."],
+    role: "Individual coursework.", stack: ["Java","JavaFX","JUnit"] }
+];
+
+const grid = document.getElementById("grid"), empty = document.getElementById("empty");
+let filter = "all", query = "";
+
+function card(p) {
+  const b = document.createElement("button");
+  b.className = "card"; b.dataset.id = p.id;
+  b.setAttribute("aria-label", p.t + " — open details");
+  const thumb = p.img ? `<img src="${p.img}" alt="" loading="lazy">` : `<span class="glyph" aria-hidden="true">${p.glyph || "💡"}</span>`;
+  const badge = p.play ? `<span class="badge">▶ Playable</span>` : (p.featured ? `<span class="badge">Featured</span>` : "");
+  b.innerHTML = `<div class="thumb">${thumb}${badge}</div>
+    <div class="card-body"><h3>${p.t}</h3><div class="meta">${p.meta}</div><p>${p.sum}</p>
+    <div class="tags">${p.stack.slice(0,5).map(s => `<span class="tag">${s}</span>`).join("")}</div></div>`;
+  b.addEventListener("click", () => p.play ? play(p) : open(p));
+  return b;
+}
+function render() {
+  grid.innerHTML = "";
+  const q = query.trim().toLowerCase();
+  const list = P.filter(p => (filter === "all" || p.cat.includes(filter)) &&
+    (!q || (p.t + " " + p.sum + " " + p.stack.join(" ")).toLowerCase().includes(q)));
+  list.forEach(p => grid.appendChild(card(p)));
+  empty.style.display = list.length ? "none" : "block";
+}
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
+  c.setAttribute("aria-pressed", "true"); filter = c.dataset.f; render();
+}));
+document.getElementById("q").addEventListener("input", e => { query = e.target.value; render(); });
+
+const modal = document.getElementById("modal"), player = document.getElementById("player"), frame = document.getElementById("frame");
+function open(p) {
+  const img = document.getElementById("m-img");
+  if (p.img) { img.src = p.img; img.style.display = "block"; } else { img.removeAttribute("src"); img.style.display = "none"; }
+  document.getElementById("m-title").textContent = p.t;
+  document.getElementById("m-meta").textContent = p.meta;
+  document.getElementById("m-sum").textContent = p.sum;
+  document.getElementById("m-points").innerHTML = p.pts.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("m-role").textContent = p.role;
+  document.getElementById("m-stack").innerHTML = p.stack.map(s => `<span class="tag">${s}</span>`).join("");
+  document.getElementById("m-actions").innerHTML = "";
+  document.getElementById("m-note").textContent = p.note || "";
+  modal.showModal();
+}
+function play(p) { frame.src = p.play; frame.title = p.t; document.getElementById("newtab").href = p.play; player.showModal(); }
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", e => e.target.closest("dialog").close()));
+[modal, player].forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+player.addEventListener("close", () => { frame.src = "about:blank"; });
+
+// Theme
+const root = document.documentElement, tbtn = document.getElementById("theme");
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const saved = store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+root.dataset.theme = saved; tbtn.innerHTML = saved === "dark" ? "&#9728;" : "&#9790;";
+tbtn.addEventListener("click", () => {
+  const n = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = n; store.set("theme", n); tbtn.innerHTML = n === "dark" ? "&#9728;" : "&#9790;";
+});
+
+// Typed headline
+const words = ["AI agents", "full-stack apps", "IoT systems", "AI products"];
+const el = document.getElementById("typed");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let wi = 0, ci = words[0].length, del = true;
+  setTimeout(function tick() {
+    const w = words[wi];
+    ci += del ? -1 : 1; el.textContent = w.slice(0, ci);
+    let d = del ? 45 : 85;
+    if (!del && ci === w.length) { del = true; d = 1600; }
+    else if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; d = 250; }
+    setTimeout(tick, d);
+  }, 1800);
+}
+
+render();
+</script>
+</body>
 </html>

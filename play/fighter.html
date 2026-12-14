@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Fighter - Animation & Blocking Update</title>
+    <style>
+        body { margin: 0; background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; height: 100vh; color: white; font-family: 'Courier New', Courier, monospace; user-select: none; }
+        #game-container { position: relative; display: inline-block; box-shadow: 0px 0px 30px rgba(0,0,0,0.9); }
+        #ui-layer { position: absolute; top: 0; width: 100%; display: flex; justify-content: space-between; padding: 20px; box-sizing: border-box; z-index: 10; }
+        .health-bar-container { width: 40%; height: 30px; background-color: #8b0000; border: 3px solid white; position: relative; }
+        .health-bar { position: absolute; top: 0; height: 100%; background-color: #00ff00; width: 100%; transition: width 0.1s linear; }
+        #player-health { right: 0; }
+        #enemy-health { left: 0; }
+        #timer { font-size: 40px; font-weight: bold; background-color: rgba(0, 0, 0, 0.5); padding: 0 15px; border-radius: 5px; border: 2px solid white; display: flex; align-items: center; justify-content: center; }
+        #result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; background-color: rgba(0, 0, 0, 0.75); font-size: 56px; font-weight: bold; flex-direction: column; z-index: 20; text-shadow: 2px 2px 4px black; }
+        button { margin-top: 25px; padding: 15px 30px; font-size: 24px; cursor: pointer; font-family: inherit; background-color: #ff3333; color: white; border: 2px solid white; border-radius: 5px; transition: 0.2s; }
+        button:hover { background-color: #ff5555; transform: scale(1.05); }
+        .controls-info { position: absolute; bottom: -80px; left: 0; width: 100%; text-align: center; color: #aaa; line-height: 1.5; background: rgba(0,0,0,0.5); padding: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="ui-layer">
+        <div class="health-bar-container"><div id="player-health" class="health-bar"></div></div>
+        <div id="timer">60</div>
+        <div class="health-bar-container"><div id="enemy-health" class="health-bar"></div></div>
+    </div>
+    
+    <div id="result-screen">
+        <span id="result-text">TIE</span>
+        <button onclick="location.reload()">REMATCH</button>
+    </div>
+
+    <canvas id="gameCanvas" width="1024" height="576"></canvas>
+    
+    <div class="controls-info">
+        <strong>Player 1 (Blue):</strong> A/D = Move | W = Jump | S = Block | Space = Attack
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const c = canvas.getContext('2d');
+    const gravity = 0.7;
+
+    class Fighter {
+        constructor({ position, color, offset }) {
+            this.position = position;
+            this.velocity = { x: 0, y: 0 };
+            this.baseWidth = 50;
+            this.baseHeight = 150;
+            this.width = this.baseWidth;
+            this.height = this.baseHeight;
+            this.color = color;
+            this.facingRight = offset.x >= 0;
+            
+            // Stats
+            this.health = 100;
+            this.speed = 6;
+            this.isDead = false;
+            
+            // FSM States
+            this.state = 'idle'; // idle, block, hit_stun, attack_windup, attack_active, attack_recovery
+            this.stunTimer = 0;
+            this.attackTimer = 0;
+            this.hasHit = false; // Prevents multi-hitting on the same attack
+
+            // Attack Hitbox
+            this.attackBox = {
+                position: { x: this.position.x, y: this.position.y },
+                offset: offset,
+                width: 130,
+                height: 40
+            };
+        }
+
+        draw() {
+            c.save();
+            
+            // Handle visual squashing/stretching based on state (Procedural Animation)
+            let drawX = this.position.x;
+            let drawY = this.position.y;
+            let drawW = this.width;
+            let drawH = this.height;
+            let rotation = 0;
+
+            if (this.state === 'block') {
+                drawH = this.baseHeight * 0.7; // Crouch down
+                drawY = this.position.y + (this.baseHeight - drawH); // Keep grounded
+                drawW = this.baseWidth * 1.2; // Turtle up
+                if (!this.facingRight) drawX -= (drawW - this.baseWidth);
+                c.fillStyle = '#555'; // Block shield color
+                c.fillRect(this.facingRight ? drawX + drawW - 10 : drawX, drawY, 10, drawH);
+            } 
+            else if (this.state === 'hit_stun') {
+                c.filter = 'brightness(200%)'; // Flash white when hit
+                rotation = this.facingRight ? -0.2 : 0.2; // Knocked back
+            }
+            else if (this.state === 'attack_windup') {
+                rotation = this.facingRight ? -0.2 : 0.2; // Lean back
+            }
+            else if (this.state === 'attack_active') {
+                rotation = this.facingRight ? 0.3 : -0.3; // Lunge forward
+            }
+
+            // Apply Rotations from center of character
+            if (rotation !== 0) {
+                c.translate(drawX + drawW/2, drawY + drawH/2);
+                c.rotate(rotation);
+                c.translate(-(drawX + drawW/2), -(drawY + drawH/2));
+            }
+
+            // Draw Main Body
+            c.fillStyle = this.color;
+            c.fillRect(drawX, drawY, drawW, drawH);
+
+            // Draw Fist/Weapon during Active frames
+            if (this.state === 'attack_active') {
+                c.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                c.fillRect(
+                    this.attackBox.position.x,
+                    this.attackBox.position.y,
+                    this.attackBox.width,
+                    this.attackBox.height
+                );
+            }
+
+            c.restore();
+        }
+
+        update() {
+            this.draw();
+            if (this.isDead) return;
+
+            // Update Attack Hitbox positions
+            this.attackBox.position.x = this.position.x + this.attackBox.offset.x;
+            this.attackBox.position.y = this.position.y + 25;
+
+            this.position.x += this.velocity.x;
+            this.position.y += this.velocity.y;
+
+            // Gravity
+            if (this.position.y + this.baseHeight + this.velocity.y >= canvas.height - 70) {
+                this.velocity.y = 0;
+                this.position.y = canvas.height - 70 - this.baseHeight; 
+            } else {
+                this.velocity.y += gravity;
+            }
+
+            // Walls
+            if (this.position.x <= 0) this.position.x = 0;
+            else if (this.position.x + this.baseWidth >= canvas.width) this.position.x = canvas.width - this.baseWidth;
+
+            // FSM Logic Handlers
+            this.handleStun();
+            this.handleAttackFrames();
+        }
+
+        handleStun() {
+            if (this.stunTimer > 0) {
+                this.stunTimer--;
+                // Friction for knockback
+                this.velocity.x *= 0.8;
+                if (this.stunTimer === 0 && this.state === 'hit_stun') {
+                    this.state = 'idle';
+                }
+            }
+        }
+
+        handleAttackFrames() {
+            if (this.attackTimer > 0) {
+                this.attackTimer--;
+                
+                // Windup: 20 -> 14
+                if (this.attackTimer > 14) {
+                    this.state = 'attack_windup';
+                    this.velocity.x *= 0.8; // Slow down during windup
+                } 
+                // Active: 14 -> 6
+                else if (this.attackTimer > 6) {
+                    this.state = 'attack_active';
+                    if (this.attackTimer === 14) {
+                        // Lunge forward slightly on frame 1
+                        this.velocity.x = this.facingRight ? 10 : -10;
+                    } else {
+                        this.velocity.x *= 0.8; 
+                    }
+                } 
+                // Recovery: 6 -> 0
+                else {
+                    this.state = 'attack_recovery';
+                }
+
+                if (this.attackTimer === 0) {
+                    this.state = 'idle';
+                }
+            }
+        }
+
+        attack() {
+            // Can only attack from idle or moving states (not stunned, not blocking, not already attacking)
+            if (this.state === 'idle') {
+                this.attackTimer = 20; // Total frames
+                this.hasHit = false; // Reset hit register
+            }
+        }
+
+        block() {
+            if (this.state === 'idle' && this.velocity.y === 0) {
+                this.state = 'block';
+                this.velocity.x = 0;
+            }
+        }
+
+        unblock() {
+            if (this.state === 'block') {
+                this.state = 'idle';
+            }
+        }
+
+        takeHit(damage, facingRightAttacker) {
+            // Determine direction of knockback
+            const knockbackDir = facingRightAttacker ? 1 : -1;
+
+            if (this.state === 'block') {
+                // BLOCK SUCCESSFUL: Take 10% chip damage, slide back slightly
+                this.health -= damage * 0.1;
+                this.velocity.x = knockbackDir * 5;
+            } else {
+                // HIT SUCCESSFUL: Full damage, hit stun, heavy knockback
+                this.health -= damage;
+                this.state = 'hit_stun';
+                this.stunTimer = 15; // Locked in place for 15 frames
+                this.velocity.x = knockbackDir * 12; // Heavy pushback
+                this.attackTimer = 0; // Cancel any outgoing attacks
+            }
+
+            if (this.health <= 0) {
+                this.health = 0;
+                this.isDead = true;
+            }
+        }
+
+        setDirection(facingRight) {
+            if (this.state === 'hit_stun' || this.attackTimer > 0) return; // Cannot turn while stunned or attacking
+            
+            this.facingRight = facingRight;
+            if (facingRight) {
+                this.attackBox.offset.x = 0;
+            } else {
+                this.attackBox.offset.x = -(this.attackBox.width - this.baseWidth);
+            }
+        }
+    }
+
+    // --- INSTANTIATE FIGHTERS ---
+    const player = new Fighter({
+        position: { x: 200, y: 0 },
+        offset: { x: 0, y: 0 },
+        color: '#2b78ff'
+    });
+
+    const enemy = new Fighter({
+        position: { x: 774, y: 0 },
+        offset: { x: -80, y: 0 },
+        color: '#ff3333'
+    });
+
+    // --- GAME ENGINE VARIABLES ---
+    const keys = {
+        a: { pressed: false },
+        d: { pressed: false },
+        w: { pressed: false },
+        s: { pressed: false } // Block key
+    };
+
+    let timer = 60;
+    let timerId;
+    let gameActive = true;
+
+    // --- LOGIC FUNCTIONS ---
+    function determineWinner({ player, enemy, timerId }) {
+        clearTimeout(timerId);
+        gameActive = false;
+        
+        const resultScreen = document.getElementById('result-screen');
+        const resultText = document.getElementById('result-text');
+        
+        resultScreen.style.display = 'flex';
+        
+        if (player.health === enemy.health) {
+            resultText.innerHTML = 'DRAW';
+            resultText.style.color = 'white';
+        } else if (player.health > enemy.health) {
+            resultText.innerHTML = 'PLAYER 1 WINS';
+            resultText.style.color = '#2b78ff';
+        } else if (player.health < enemy.health) {
+            resultText.innerHTML = 'AI DEFEATED YOU';
+            resultText.style.color = '#ff3333';
+        }
+    }
+
+    function decreaseTimer() {
+        if (timer > 0) {
+            timerId = setTimeout(decreaseTimer, 1000);
+            timer--;
+            document.getElementById('timer').innerHTML = timer;
+        }
+
+        if (timer === 0) {
+            determineWinner({ player, enemy, timerId });
+        }
+    }
+
+    function checkCollision({ attacker, defender }) {
+        return (
+            attacker.attackBox.position.x + attacker.attackBox.width >= defender.position.x &&
+            attacker.attackBox.position.x <= defender.position.x + defender.baseWidth &&
+            attacker.attackBox.position.y + attacker.attackBox.height >= defender.position.y &&
+            attacker.attackBox.position.y <= defender.position.y + defender.baseHeight
+        );
+    }
+
+    // --- ENEMY ARTIFICIAL INTELLIGENCE ---
+    let aiCooldown = 0;
+
+    function updateAI() {
+        if (!gameActive || enemy.isDead || enemy.state === 'hit_stun') return;
+
+        const distanceX = player.position.x - enemy.position.x;
+        const distanceY = player.position.y - enemy.position.y;
+        const absDistanceX = Math.abs(distanceX);
+
+        enemy.setDirection(distanceX > 0);
+
+        // AI Reaction: If player is winding up an attack and close, randomly decide to block
+        if (player.state === 'attack_windup' && absDistanceX < 150) {
+            if (Math.random() < 0.6) { // 60% chance to block perfectly
+                enemy.block();
+                return;
+            }
+        }
+
+        // Drop block if player is no longer attacking
+        if (enemy.state === 'block' && player.state === 'idle') {
+            enemy.unblock();
+        }
+
+        // Only move/attack if not blocking
+        if (enemy.state !== 'block' && enemy.attackTimer === 0) {
+            if (absDistanceX > 140) {
+                // Chase
+                enemy.velocity.x = enemy.facingRight ? enemy.speed * 0.6 : -enemy.speed * 0.6;
+                enemy.state = 'idle';
+            } else if (absDistanceX < 60) {
+                // Retreat
+                enemy.velocity.x = enemy.facingRight ? -enemy.speed * 0.4 : enemy.speed * 0.4;
+                enemy.state = 'idle';
+            } else {
+                // Strike distance
+                enemy.velocity.x = 0;
+                if (aiCooldown <= 0 && !player.isDead) {
+                    enemy.attack();
+                    aiCooldown = 40; 
+                }
+            }
+
+            // Jump reaction
+            if (distanceY < -100 && enemy.position.y >= canvas.height - 70 - enemy.baseHeight) {
+                if (Math.random() < 0.05) enemy.velocity.y = -15;
+            }
+        }
+
+        if (aiCooldown > 0) aiCooldown--;
+    }
+
+    // --- MAIN GAME LOOP ---
+    function animate() {
+        window.requestAnimationFrame(animate);
+        
+        // Render Environment
+        c.fillStyle = '#222';
+        c.fillRect(0, 0, canvas.width, canvas.height);
+        c.fillStyle = '#444';
+        c.fillRect(0, canvas.height - 70, canvas.width, 70);
+
+        player.update();
+        enemy.update();
+
+        if (!gameActive) return;
+
+        // Player Input Handling
+        if (player.state !== 'hit_stun' && player.attackTimer === 0) {
+            if (keys.s.pressed) {
+                player.block();
+            } else {
+                player.unblock();
+                player.velocity.x = 0; // Reset velocity unless moving
+                if (keys.a.pressed) {
+                    player.velocity.x = -player.speed;
+                    player.setDirection(false);
+                } else if (keys.d.pressed) {
+                    player.velocity.x = player.speed;
+                    player.setDirection(true);
+                }
+            }
+        }
+
+        updateAI();
+
+        // Combat Detection: Player hits Enemy
+        if (
+            player.state === 'attack_active' && 
+            !player.hasHit && 
+            !enemy.isDead &&
+            checkCollision({ attacker: player, defender: enemy })
+        ) {
+            player.hasHit = true; 
+            enemy.takeHit(10, player.facingRight);
+            document.getElementById('enemy-health').style.width = enemy.health + '%';
+        }
+
+        // Combat Detection: Enemy hits Player
+        if (
+            enemy.state === 'attack_active' && 
+            !enemy.hasHit && 
+            !player.isDead &&
+            checkCollision({ attacker: enemy, defender: player })
+        ) {
+            enemy.hasHit = true; 
+            player.takeHit(15, enemy.facingRight);
+            document.getElementById('player-health').style.width = player.health + '%';
+        }
+
+        if (enemy.health <= 0 || player.health <= 0) {
+            determineWinner({ player, enemy, timerId });
+        }
+    }
+
+    decreaseTimer();
+    animate();
+
+    // --- INPUT LISTENERS ---
+    window.addEventListener('keydown', (event) => {
+        if (!gameActive || player.isDead) return;
+
+        switch (event.key.toLowerCase()) {
+            case 'd': keys.d.pressed = true; break;
+            case 'a': keys.a.pressed = true; break;
+            case 's': keys.s.pressed = true; break;
+            case 'w':
+                if (player.position.y >= canvas.height - 70 - player.baseHeight && player.state !== 'block') {
+                    player.velocity.y = -15;
+                }
+                break;
+            case ' ':
+                player.attack();
+                break;
+        }
+    });
+
+    window.addEventListener('keyup', (event) => {
+        switch (event.key.toLowerCase()) {
+            case 'd': keys.d.pressed = false; break;
+            case 'a': keys.a.pressed = false; break;
+            case 's': keys.s.pressed = false; break;
+        }
+    });
+</script>
+</body>
+</html>
