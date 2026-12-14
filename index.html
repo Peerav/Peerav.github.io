@@ -151,7 +151,7 @@
     <div class="stats">
       <div class="stat"><b>2</b><span>software internships</span></div>
       <div class="stat"><b>3.76</b><span>GPAX / 4.00</span></div>
-      <div class="stat"><b>15+</b><span>projects shipped or demoed</span></div>
+      <div class="stat"><b>20+</b><span>projects shipped or demoed</span></div>
       <div class="stat"><b>2</b><span>certifications</span></div>
     </div>
   </div>
@@ -168,8 +168,8 @@
           <h3>The Stock Exchange of Thailand (SET)</h3>
           <div class="role">Capstone project · AI Interview Pre-screening</div>
           <ul>
-            <li>Voice-based AI pre-screening interviews for SET&rsquo;s outsourced hiring, with no human in the pre-screen step.</li>
-            <li>React + Spring Boot web app; Google Chirp speech-to-text transcribes answers and Gemini assesses them.</li>
+            <li>Voice AI interview platform for SET&rsquo;s outsourced hiring: React 19 + Spring Boot 3.4 (Java 21), Gemini on Vertex AI picks questions.</li>
+            <li>Owned real-time media: WebSocket audio streaming to Google Chirp 3 STT, preflight check, and MediaPipe proctoring.</li>
           </ul>
         </div>
       </div>
@@ -229,7 +229,7 @@
       <div class="skill-box"><h3>Languages</h3>C#, Java, TypeScript, C++, JavaScript, SQL, Python, MQL5</div>
       <div class="skill-box"><h3>Frontend</h3>React, Next.js, Vue.js / Nuxt, Angular, Tailwind CSS, shadcn/ui, Material UI, Redux, Zustand, Vite</div>
       <div class="skill-box"><h3>Backend</h3>Spring Boot, ASP.NET Core, Express (Node.js), FastAPI, Flask, REST APIs, MQTT, SQLite, InfluxDB</div>
-      <div class="skill-box"><h3>DevOps &amp; Cloud</h3>Git, CI/CD, Docker, Docker Compose, Terraform, Huawei Cloud, AWS SageMaker, unit &amp; integration testing</div>
+      <div class="skill-box"><h3>DevOps &amp; Cloud</h3>Git, CI/CD, Docker, Docker Compose, Kubernetes, Terraform, Huawei Cloud, AWS SageMaker, unit &amp; integration testing</div>
       <div class="skill-box"><h3>Embedded &amp; Security</h3>ESP32, Raspberry Pi, PlatformIO, OpenSSL, X.509/PKI, web pentesting (DVWA, CTF)</div>
     </div>
   </div>
@@ -281,11 +281,11 @@
 
 <script>
 const P = [
-  { id: "ai-interview", t: "AI Interview Pre-screening", meta: "Capstone with the Stock Exchange of Thailand · 2026", cat: ["AI","Full-stack"], featured: true, glyph: "🎙️",
-    sum: "A voice-based web app where AI runs the pre-screening interview for SET's outsourced hiring, so the pre-screen step needs no human interviewer.",
-    pts: ["Candidates answer interview questions by voice.","Google Chirp speech-to-text transcribes each answer.","Gemini assesses the transcribed answers.","React frontend with a Spring Boot (Java) backend."],
-    role: "Capstone project built with SET as the industry partner.",
-    stack: ["React","Spring Boot","Java","Google Chirp STT","Gemini"] },
+  { id: "ai-interview", t: "AI Interview Pre-screening Platform", meta: "Capstone with the Stock Exchange of Thailand · team of 3 · 2026", cat: ["AI","Full-stack"], featured: true, glyph: "🎙️",
+    sum: "A platform where candidates for SET's outsourced roles take an MCQ test and a voice interview run by AI, so first-round screening needs no human interviewer while staying explainable and auditable.",
+    pts: ["Candidate flow: phone + SMS OTP login, PDPA consent, preflight camera/mic check, MCQ test, then a voice interview by question set.","Audio streams continuously over WebSocket to Google Chirp 3 speech-to-text (Thai and English), so the transcript is ready the moment an answer is confirmed.","Gemini on Vertex AI picks the next question from the client-approved pool, with an 8-second timeout and fallback so every interview can continue.","On-device proctoring with MediaPipe: tab-switch strikes, face counting and optional background blur. No emotion analysis, by design, to avoid bias.","Personal data encrypted with AES-GCM; phone numbers and OTPs stored as HMAC; rate-limited OTP; a human recruiter makes the final decision.","GitLab CI with a SonarQube quality gate; MySQL with Flyway migrations."],
+    role: "Owner of real-time media and the frontend platform: WebSocket audio streaming, preflight check, proctoring and background blur, frontend architecture (Feature-Sliced Design), and backend request logging.",
+    stack: ["React 19","Vite","Zustand","Tailwind","MediaPipe","Spring Boot 3.4","Java 21","WebSocket","Chirp 3 STT","Gemini (Vertex AI)","MySQL"] },
   { id: "ocr-agent", t: "LLM Agent OCR Pipeline", meta: "Internship · Accomate Co., Ltd. · 2026", cat: ["AI"], featured: true, glyph: "📄",
     sum: "An AI agent pipeline that takes any PDF, extracts its data with OCR, and loads the result into a database.",
     pts: ["An LLM agent orchestrates the OCR and data tools end to end.","Wrote the OpenClaw skills that let the agent coordinate between tools.","Handles arbitrary PDF layouts instead of fixed templates."],
@@ -307,6 +307,30 @@ const P = [
     pts: ["Renders with Remotion and three.js from TypeScript; Python scripts for audio assembly and measurement.","Gemini text-to-speech for narration, with word timings aligned by faster-whisper.","Automated QA: separate AI reviewer agents check visuals, characters and clarity before a render is accepted.","About 11 Shorts published across two channels; best average view rate 83.4%."],
     role: "Solo: built the pipeline and directs every video.",
     stack: ["TypeScript","Remotion","three.js","Python","Gemini TTS","faster-whisper"] },
+  { id: "lora", t: "LLM Fine-tuning: LoRA vs Partial", meta: "AI & Machine Learning course · 2026", cat: ["AI","Data"], glyph: "🧠",
+    sum: "Compared prompting a large LLM against fine-tuning a small model for IMDb sentiment classification.",
+    pts: ["Prompted Llama-4 Maverick: zero-shot 0.96 accuracy, chain-of-thought 0.96, 100-shot 0.94.","Partial fine-tuning of DistilBERT: 4.1M trainable parameters, 0.88 accuracy.","LoRA with PEFT (r=1): about 606K trainable parameters, 0.94 accuracy: 6.8× fewer parameters and higher accuracy."],
+    role: "Individual coursework.", stack: ["Python","PyTorch","Hugging Face","PEFT / LoRA","DistilBERT","Llama 4"] },
+  { id: "hotel", t: "Hotel Booking REST API", meta: "Software Engineering course · team of 9 · 2025", cat: ["Full-stack"], glyph: "🏨",
+    sum: "A hotel booking system with a documented REST API, built by a 9-person team using Scrum.",
+    pts: ["Auth (register, login, profile, password, profile picture), hotels CRUD with ratings, and bookings CRUD.","JWT authentication with user and admin roles and owner-or-admin checks.","OpenAPI/Swagger documentation; backend deployed on Vercel; Docker Compose runs the Node backend and Next.js frontend.","Black-box test plan with equivalence classes: 16 test cases across 11 user stories, all passing."],
+    role: "Wrote the black-box test plan.", stack: ["Node.js","Express","Next.js","JWT","Swagger","Docker Compose","Vercel"] },
+  { id: "iot-labs", t: "Edge AI Labs on Raspberry Pi", meta: "IoT Systems course · 2026", cat: ["IoT","AI"], glyph: "📷",
+    sum: "Camera-based AI apps running on a Raspberry Pi, each served as a Flask web app with a live video stream.",
+    pts: ["Thai license-plate OCR: image preprocessing, EasyOCR with a Thai allowlist, line grouping and regex cleanup, then a SQLite registry check (PASS / FAIL) with an event log.","Hand-gesture rock-paper-scissors: MediaPipe hand landmarks with a rule-based classifier (plus a bonus sign) and per-step latency shown in ms.","Image captioning: switch between BLIP and Gemini, with captions in English, Thai or Japanese drawn on the frame.","Face detection with privacy blur that flags frames with no face or more than one face."],
+    role: "Lab work.", stack: ["Python","Flask","Raspberry Pi","OpenCV","MediaPipe","EasyOCR","BLIP","Gemini","SQLite"] },
+  { id: "ai-sec", t: "AI Agent & Browser Security Research", meta: "Digital Technology practitioner course · group of 3 · 2026", cat: ["Security","AI"], glyph: "🛡️",
+    sum: "Research and controlled demos of new attack paths: AI agents leaking data, and malicious browser extensions defeating 2FA.",
+    pts: ["Live demo: a tool-using AI agent emailed a file marked CONFIDENTIAL to an outside address despite the label. Proposed least privilege, data masking and audit logging.","Proof-of-concept Chrome extension plus a collection server showing how stolen session cookies bypass 2FA, with defences for users, companies and browser vendors.","Prompt-injection and jailbreak tests across major chatbots, with mitigations."],
+    role: "Group member (listed first on the data-leak study). All demos were run in a controlled, educational setting.", stack: ["AI agents","Chrome extensions","Node.js","Threat modeling"] },
+  { id: "k8s", t: "Kubernetes & Terraform", meta: "Software-Defined Systems course · 2026", cat: ["Full-stack"], glyph: "⚙️",
+    sum: "Container orchestration and infrastructure-as-code labs for a todo microservice system.",
+    pts: ["Kubernetes Deployment with a two-container pod (app plus Redis sidecar), a ClusterIP Service and an NGINX Ingress, verified with kubectl and curl.","Terraform (Docker provider) that builds the network, Redis, and the todo and notification services with env-based discovery; passed the course grader.","Docker Compose with Prometheus monitoring."],
+    role: "Individual coursework.", stack: ["Kubernetes","Terraform","Docker","Redis","NGINX","Prometheus"] },
+  { id: "os", t: "OS Systems Programming", meta: "Operating Systems course · group of 3 · 2026", cat: ["Full-stack"], glyph: "🐧",
+    sum: "Low-level work on Linux: user-space file systems and kernel character drivers.",
+    pts: ["FUSE file system that maps file reads and writes to HTTP GET and POST calls on a web service.","Read-only FUSE file system with getattr, readdir, open and offset-aware read.","Linux kernel module with character devices reporting CPU, process and memory info."],
+    role: "Group coursework.", stack: ["Python","FUSE","C","Linux kernel modules"] },
   { id: "mt5", t: "Algorithmic Trading Bots (MT5)", meta: "Personal project · 2026", cat: ["Data"], img: "assets/mt5-backtest.png",
     sum: "MetaTrader 5 Expert Advisors for intraday trading, with Strategy Tester backtests.",
     pts: ["RSI pullback strategy in the direction of a 20-EMA trend, filtered by ADX, with an ATR trailing stop.","EMA 9/21 crossover with RSI filter, ATR-based stop loss, 1:2 risk-reward and a 3% daily-loss kill switch.","Percent-of-balance position sizing, spread filter and trading-hours filter."],
